@@ -10,12 +10,14 @@ interface ChampTexteProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "o
   libelle: string;
   valeur: string;
   onChange(valeur: string): void;
+  /** Libellé lu par les lecteurs d’écran seulement (le placeholder suffit à l’œil). */
+  libelleCache?: boolean;
 }
 
-export function ChampTexte({ libelle, valeur, onChange, className = "", ...props }: ChampTexteProps) {
+export function ChampTexte({ libelle, valeur, onChange, libelleCache = false, className = "", ...props }: ChampTexteProps) {
   return (
     <label className={`flex flex-col gap-2 ${className}`}>
-      <span className="text-libelle text-texte-2">{libelle}</span>
+      <span className={libelleCache ? "sr-only" : "text-libelle text-texte-2"}>{libelle}</span>
       <input className={baseChamp} value={valeur} onChange={(e) => onChange(e.target.value)} {...props} />
     </label>
   );

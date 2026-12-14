@@ -299,7 +299,7 @@ function Notes({ morceauId, notes }: { morceauId: string; notes: Note[] }) {
         onChange={champ.setTexte}
         onFocus={champ.onFocus}
         onBlur={champ.onBlur}
-        placeholder={fr("Idées, retours, ce qu’il reste à faire… Tout s’enregistre tout seul.")}
+        placeholder="Tes notes sur ce morceau"
       />
       {/* Notes d’avant (mémos vocaux, notes par type) : gardées telles quelles. */}
       {autres.map((n) => (
@@ -402,7 +402,7 @@ function Details({ ouverte, onFermer, morceau, notes }: { ouverte: boolean; onFe
 
           <div className="flex flex-col gap-2">
             <span className="text-libelle text-texte-2">Paroles</span>
-            <ZoneTexte libelle="Paroles" valeur={paroles.texte} onChange={paroles.setTexte} onFocus={paroles.onFocus} onBlur={paroles.onBlur} placeholder="Écris ou colle tes paroles ici." />
+            <ZoneTexte libelle="Paroles" valeur={paroles.texte} onChange={paroles.setTexte} onFocus={paroles.onFocus} onBlur={paroles.onBlur} placeholder="Tes paroles" />
           </div>
 
           <p className="text-libelle text-texte-2">

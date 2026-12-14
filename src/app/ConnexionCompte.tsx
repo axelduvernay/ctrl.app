@@ -64,6 +64,7 @@ export function ConnexionCompte({ onConnecte }: { onConnecte(r: { compteExistant
     >
       <ChampTexte
         libelle="Ton adresse mail"
+        libelleCache
         type="email"
         autoComplete="email"
         valeur={email}
@@ -71,7 +72,7 @@ export function ConnexionCompte({ onConnecte }: { onConnecte(r: { compteExistant
           setEmail(v);
           setEnvoye(false);
         }}
-        placeholder="nom@exemple.fr"
+        placeholder="Ton adresse mail"
       />
       {envoye && (
         <ChampTexte

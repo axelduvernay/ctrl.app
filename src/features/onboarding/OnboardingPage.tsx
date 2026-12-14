@@ -139,7 +139,7 @@ export function OnboardingPage() {
       onEntree={suivant}
     >
       {etape === 1 && (
-        <Question numero="01" theme="Profil" titre="Tu fais quoi ?">
+        <Question theme="Profil">
           <div role="radiogroup" aria-label="Ton profil" className="flex flex-col gap-2">
             {roles.map((r) => (
               <Option key={r.valeur} forme="radio" choisi={role === r.valeur} onClick={() => setRole(r.valeur)} titre={r.titre} detail={r.detail} />
@@ -147,9 +147,10 @@ export function OnboardingPage() {
           </div>
           <ChampTexte
             libelle="Ton nom d’artiste"
+            libelleCache
             valeur={nomArtiste}
             onChange={setNomArtiste}
-            placeholder="Comme sur tes sons"
+            placeholder="Ton nom d’artiste"
             autoComplete="off"
             maxLength={60}
           />
@@ -157,7 +158,7 @@ export function OnboardingPage() {
       )}
 
       {etape === 2 && (
-        <Question numero="02" theme="État des lieux" titre="Où en es-tu ?">
+        <Question theme="État des lieux">
           <Compteur libelle="Sons en stock" aide="Morceaux ou prods, même pas finis." valeur={sonsEnStock} onChange={setSonsEnStock} />
           <Segmente libelle="Déjà publié" options={publications} valeur={dejaPublie} onChange={setDejaPublie} />
           <Segmente libelle="Tu as un distributeur ?" options={distributeurs} valeur={distributeur} onChange={setDistributeur} />
@@ -207,7 +208,7 @@ export function OnboardingPage() {
       )}
 
       {etape === 3 && (
-        <Question numero="03" theme="Objectifs" titre="Qu’est-ce que tu veux atteindre ?" sousTitre="Plusieurs choix possibles.">
+        <Question theme="Objectifs" sousTitre="Plusieurs choix possibles.">
           <div className="flex flex-col gap-2">
             {objectifs.map((o) => (
               <Option
@@ -223,23 +224,13 @@ export function OnboardingPage() {
       )}
 
       {etape === 4 && (
-        <Question
-          numero="04"
-          theme="Connexions"
-          titre="Connecte tes comptes"
-          sousTitre="Facultatif, modifiable plus tard dans Réglages. Les connexions sont simulées pour l’instant : aucune donnée n’est récupérée."
-        >
+        <Question theme="Connexions" sousTitre="Facultatif. Connexions simulées pour l’instant : aucune donnée n’est récupérée.">
           <Connexions />
         </Question>
       )}
 
       {etape === 5 && (
-        <Question
-          numero="05"
-          theme="Compte"
-          titre="Garde ta progression"
-          sousTitre="Facultatif. Avec ton mail, ton parcours, tes morceaux et tes boards sont sauvegardés et te suivent sur tes autres appareils. Pas de mot de passe : tu reçois un mail."
-        >
+        <Question theme="Compte" sousTitre="Facultatif. Avec ton mail, tu retrouves tout sur tes autres appareils. Sans mot de passe.">
           {session ? (
             <p className="flex items-center gap-2">
               <Icone nom="valide" taille={18} className="text-accent" />
@@ -278,26 +269,13 @@ function Cadre({ haut, bas, children, onEntree }: { haut: ReactNode; bas: ReactN
   );
 }
 
-function Question({
-  numero,
-  theme,
-  titre,
-  sousTitre,
-  children,
-}: {
-  numero: string;
-  theme: string;
-  titre: string;
-  sousTitre?: string;
-  children: ReactNode;
-}) {
+/** Une étape : son nom en titre sobre (le numéro est déjà en haut), puis
+    les champs. Pas de grande question : les réponses parlent d’elles-mêmes. */
+function Question({ theme, sousTitre, children }: { theme: string; sousTitre?: string; children: ReactNode }) {
   return (
-    <section className="flex max-w-[720px] flex-col gap-10">
-      <div className="flex flex-col gap-4">
-        <p className="text-libelle text-texte-2">
-          <span className="text-numero">{numero}</span> {theme}
-        </p>
-        <h1 className="text-titre">{fr(titre)}</h1>
+    <section className="flex max-w-[720px] flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[22px] font-medium tracking-[-0.01em]">{theme}</h1>
         {sousTitre && <p className="max-w-[560px] text-texte-2">{fr(sousTitre)}</p>}
       </div>
       {children}
@@ -386,7 +364,7 @@ function Resultat({ dejaPublie, onCommencer }: { dejaPublie: DejaPublie; onComme
       haut={<Logo taille={22} />}
       bas={
         <>
-          <span className="text-libelle text-texte-2">Ton parcours évolue avec toi, étape par étape.</span>
+          <span />
           <Bouton onClick={onCommencer}>Commencer</Bouton>
         </>
       }
@@ -397,8 +375,8 @@ function Resultat({ dejaPublie, onCommencer }: { dejaPublie: DejaPublie; onComme
           <h1 className="text-titre">{titre}</h1>
           <p className="max-w-[560px] text-texte-2">
             {fr(cas === "A"
-              ? "Huit étapes pour passer de la maquette au morceau publié. Une à la fois, avec une explication courte et un bouton vers l’action."
-              : "Tu publies déjà : le parcours se concentre sur la régularité, les playlists, les stats et ton réseau.")}
+              ? "De la maquette au morceau publié, une étape à la fois."
+              : "Tu publies déjà : régularité, playlists, stats et réseau.")}
           </p>
         </div>
 

@@ -94,7 +94,7 @@ export function EnvoiPage() {
           <ChampTexte libelle="Objet" valeur={objet} onChange={setObjet} maxLength={160} />
           <div className="flex flex-col gap-2">
             <span className="text-libelle text-texte-2">Message</span>
-            <ZoneTexte libelle="Message" valeur={corps} onChange={setCorps} placeholder="Ton message, tes liens d’écoute…" />
+            <ZoneTexte libelle="Message" valeur={corps} onChange={setCorps} placeholder="Ton message" />
           </div>
           <div className="flex items-center gap-4">
             <Bouton type="submit" icone="envoyer" disabled={!contact || !objet.trim() || envoi}>

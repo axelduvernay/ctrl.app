@@ -225,7 +225,7 @@ function EtapeModifiable({ etape, total, premiere, derniere }: { etape: Etape; t
             libelle="Explication de l’étape"
             valeur={explication}
             onChange={setExplication}
-            placeholder="Ce qu’il y a à faire, en deux ou trois phrases."
+            placeholder="Explication de l’étape"
             onBlur={() => void modifierEtape(etape.id, { explicationPerso: explication.trim() && explication.trim() !== propose?.explication ? explication.trim() : null })}
           />
         </div>

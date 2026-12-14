@@ -246,7 +246,7 @@ function ChampsLibres({ contact }: { contact: Contact }) {
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-libelle text-texte-2">Notes</span>
-        <ZoneTexte libelle="Notes" valeur={notes} onChange={setNotes} placeholder="Comment vous vous êtes connus, ce qu’il ou elle cherche…" onBlur={() => void modifierContact(contact.id, { notes })} />
+        <ZoneTexte libelle="Notes" valeur={notes} onChange={setNotes} placeholder="Notes sur ce contact" onBlur={() => void modifierContact(contact.id, { notes })} />
       </div>
     </>
   );
