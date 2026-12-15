@@ -28,6 +28,7 @@ import {
   supprimerVersion,
 } from "./actions";
 import { ChampEnregistre, DepotFichiers, Vignette, versionAEcouter } from "./communs";
+import { PartageMorceau } from "./PartageMorceau";
 
 /* Fiche d’un morceau : le son et ses versions à gauche, un espace de notes
    à droite. Le reste (cover, paroles, BPM, tonalité) est dans « Détails ». */
@@ -49,6 +50,7 @@ export function FicheMorceau() {
     };
   }, [id]);
   const [details, setDetails] = useState(false);
+  const [partage, setPartage] = useState(false);
 
   if (chargement) return null;
   if (!donnees)
@@ -95,9 +97,14 @@ export function FicheMorceau() {
               </div>
             </div>
           </div>
-          <Bouton variante="contour" icone="details" onClick={() => setDetails(true)} aria-label="Détails" className="max-md:w-11 max-md:px-0">
-            <span className="max-md:hidden">Détails</span>
-          </Bouton>
+          <div className="flex shrink-0 items-center gap-2">
+            <Bouton variante="contour" icone="partager" onClick={() => setPartage(true)} aria-label="Partager" className="max-md:w-11 max-md:px-0">
+              <span className="max-md:hidden">{morceau.partage ? "Partagé" : "Partager"}</span>
+            </Bouton>
+            <Bouton variante="contour" icone="details" onClick={() => setDetails(true)} aria-label="Détails" className="max-md:w-11 max-md:px-0">
+              <span className="max-md:hidden">Détails</span>
+            </Bouton>
+          </div>
         </div>
       </div>
 
@@ -107,6 +114,7 @@ export function FicheMorceau() {
       </div>
 
       <Details ouverte={details} onFermer={() => setDetails(false)} morceau={morceau} notes={notes} />
+      <PartageMorceau morceau={morceau} ouverte={partage} onFermer={() => setPartage(false)} />
     </div>
   );
 }

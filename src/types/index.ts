@@ -102,6 +102,8 @@ export interface Morceau extends Entite {
   projetId: Id | null;
   /** Dossier de la librairie (facultatif). */
   dossierId?: Id | null;
+  /** Lien d’écoute public, s’il est partagé (le lien vit sur le serveur). */
+  partage?: { id: Id; telechargement: boolean } | null;
   /** Vrai quand BPM et tonalité viennent de l’analyse du son (pas saisis). */
   analyseAuto?: boolean;
   /** Image importée par l’utilisateur. */

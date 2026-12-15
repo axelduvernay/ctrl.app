@@ -29,12 +29,13 @@ import {
   supprimerProjet,
 } from "./actions";
 import { DepotFichiers, Vignette, versionAEcouter } from "./communs";
+import { PartageMorceau } from "./PartageMorceau";
 
 /* Musique : une librairie. Des dossiers, des projets (EP, album…) et des
    singles, rangés du plus récent au plus ancien. Un seul bouton : Ajouter. */
 
 type Element = { type: "morceau"; morceau: Morceau } | { type: "projet"; projet: Projet };
-type Fenetre = null | "projet" | "dossier" | { renommer: Dossier } | { ranger: { type: "morceau" | "projet"; id: Id } } | { supprimer: Element | { type: "dossier"; dossier: Dossier } };
+type Fenetre = null | "projet" | "dossier" | { renommer: Dossier } | { partager: Morceau } | { ranger: { type: "morceau" | "projet"; id: Id } } | { supprimer: Element | { type: "dossier"; dossier: Dossier } };
 
 const GLISSE = "application/x-ctrl-element";
 
@@ -182,7 +183,7 @@ function pisteDe(m: Morceau, v: Version, projets: Projet[]): Piste {
 const ligne =
   "group grid grid-cols-[36px_44px_minmax(0,1fr)_36px] items-center gap-3 border-t border-filet py-3 last:border-b max-md:[&>*:nth-child(4)]:hidden max-md:[&>*:nth-child(5)]:hidden md:grid-cols-[36px_44px_minmax(0,1fr)_120px_56px_36px] md:gap-4";
 
-function MenuLigne({ libelle, elements }: { libelle: string; elements: { libelle: string; icone: "dossier" | "supprimer" | "crayon"; onClick(): void }[] }) {
+function MenuLigne({ libelle, elements }: { libelle: string; elements: { libelle: string; icone: "dossier" | "supprimer" | "crayon" | "partager"; onClick(): void }[] }) {
   return (
     <MenuDeroulant
       libelle={libelle}
@@ -241,6 +242,7 @@ function LigneMorceau({
       <MenuLigne
         libelle={`Options de ${morceau.titre}`}
         elements={[
+          { libelle: "Partager", icone: "partager", onClick: () => onMenu({ partager: morceau }) },
           { libelle: "Ranger dans un dossier", icone: "dossier", onClick: () => onMenu({ ranger: { type: "morceau", id: morceau.id } }) },
           { libelle: "Supprimer", icone: "supprimer", onClick: () => onMenu({ supprimer: { type: "morceau", morceau } }) },
         ]}
@@ -423,6 +425,8 @@ function Fenetres({ fenetre, onFermer, dossiers, ici }: { fenetre: Fenetre; onFe
       </Modale>
     );
   }
+
+  if (fenetre && "partager" in fenetre) return <PartageMorceau morceau={fenetre.partager} ouverte onFermer={fermer} />;
 
   if (fenetre && "ranger" in fenetre) {
     const choix = async (d: Id | null) => {

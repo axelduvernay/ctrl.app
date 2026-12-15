@@ -3,7 +3,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_CLE, SUPABASE_URL } from "./config";
-import type { Distant, LigneDistante, Session } from "./distant";
+import type { Distant, LigneDistante, PartageDistant, Session } from "./distant";
 
 export function creerDistantSupabase(): Distant {
   const sb = createClient(SUPABASE_URL, SUPABASE_CLE, {
@@ -57,6 +57,15 @@ export function creerDistantSupabase(): Distant {
     async deposerFichier(chemin, blob) {
       const { error } = await sb.storage.from("fichiers").upload(chemin, blob, { upsert: true, contentType: blob.type || "application/octet-stream" });
       if (error) throw new Error(error.message);
+    },
+    async publierPartage(p) {
+      const { error } = await sb.from("partages").upsert({ ...p, modifie_le: new Date().toISOString() }, { onConflict: "id" });
+      if (error) throw new Error(traduire(error.message));
+    },
+    async lirePartage(id) {
+      const { data, error } = await sb.rpc("lire_partage", { lien: id });
+      if (error) throw new Error(traduire(error.message));
+      return ((data as PartageDistant[] | null) ?? [])[0] ?? null;
     },
     async lireFichier(chemin) {
       const { data, error } = await sb.storage.from("fichiers").download(chemin);

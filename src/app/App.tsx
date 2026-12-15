@@ -14,6 +14,7 @@ const SortiePage = lazy(() => import("@/features/sorties/SortiePage").then((m) =
 const SortiesPage = lazy(() => import("@/features/sorties/SortiesPage").then((m) => ({ default: m.SortiesPage })));
 const ProjetPage = lazy(() => import("@/features/musique/ProjetPage").then((m) => ({ default: m.ProjetPage })));
 const FicheMorceau = lazy(() => import("@/features/musique/FicheMorceau").then((m) => ({ default: m.FicheMorceau })));
+const EcoutePage = lazy(() => import("@/features/musique/EcoutePage").then((m) => ({ default: m.EcoutePage })));
 const MusiquePage = lazy(() => import("@/features/musique/MusiquePage").then((m) => ({ default: m.MusiquePage })));
 import { AccueilPage } from "@/features/accueil/AccueilPage";
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
@@ -24,6 +25,8 @@ export function App() {
     <Suspense fallback={<div className="min-h-dvh bg-fond" />}>
     <Routes>
       <Route path="/bienvenue" element={<OnboardingPage />} />
+      {/* Lien d’écoute partagé : ouvert par n’importe qui, sans compte ni questionnaire. */}
+      <Route path="/ecoute/:id" element={<EcoutePage />} />
       <Route element={<Coquille />}>
         <Route index element={<AccueilPage />} />
         <Route path="/taches" element={<TachesPage />} />

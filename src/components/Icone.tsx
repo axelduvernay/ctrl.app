@@ -61,6 +61,11 @@ import {
   Volume2,
   VolumeX,
   Share2,
+  Link2,
+  Globe,
+  Lock,
+  RefreshCw,
+  Download,
 } from "lucide-react";
 import { personnalisees } from "./icones/personnalisees";
 
@@ -130,6 +135,11 @@ const librairie = {
   volume: Volume2,
   muet: VolumeX,
   partager: Share2,
+  lien: Link2,
+  public: Globe,
+  prive: Lock,
+  nouveauLien: RefreshCw,
+  telecharger: Download,
 } as const;
 
 export type NomIcone = keyof typeof librairie;

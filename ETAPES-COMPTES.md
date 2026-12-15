@@ -18,6 +18,10 @@ Si quelque chose ne correspond pas, envoie une capture à Claude.
 Ça crée la table des données, l’espace privé pour les sons et les images, et
 les règles qui font que chaque compte ne voit que ses propres données.
 
+> **Mise à jour (partage des morceaux)** : si tu as déjà lancé le SQL avant le
+> 15 décembre, relance tout `supabase/schema.sql` une fois (même manip qu’à
+> l’étape 1). Ça ajoute les liens d’écoute ; le reste ne bouge pas.
+
 ## Étape 2 · Régler les adresses (1 minute)
 
 <https://supabase.com/dashboard/project/hsxsgszdzcupguuhgzlb/auth/url-configuration>

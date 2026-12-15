@@ -110,3 +110,9 @@ Un lot à la fois. Cocher quand le lot est fait et commité ; Axel valide au fil
 - [x] Validation automatique des étapes d’après ce que l’artiste fait dans l’app, annoncée et expliquée
 - [x] Écran de fin du questionnaire : le parcours réellement créé, avec ses raisons
 - [x] Barre de progression fidèle quand les étapes sont validées dans le désordre
+
+## Lot 16 - Partager un morceau
+- [x] Lien d’écoute public (Supabase : table « partages », lecture sans compte par identifiant, fichiers lisibles seulement s’ils sont partagés)
+- [x] Fenêtre Partager : créer le lien, téléchargement autorisé ou non, nouveau lien, rendre privé, copier, partager, exporter le fichier
+- [x] Page d’écoute /ecoute/… : cover, forme d’onde, téléchargement si autorisé
+- [ ] À tester sur le vrai Supabase (relancer `supabase/schema.sql`)

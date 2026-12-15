@@ -11,6 +11,20 @@ export interface LigneDistante {
   recu_le?: string;
 }
 
+/** Lien d’écoute public d’un morceau (table « partages »). */
+export interface PartageDistant {
+  id: string;
+  actif: boolean;
+  telechargement: boolean;
+  titre: string;
+  artiste: string | null;
+  /** Chemin du son, puis de la cover, dans le stockage. */
+  audio: string;
+  cover: string | null;
+  duree: number | null;
+  pics: number[] | null;
+}
+
 export interface Session {
   uid: string;
   email: string;
@@ -29,4 +43,8 @@ export interface Distant {
   compter(collection: string): Promise<number>;
   deposerFichier(chemin: string, blob: Blob): Promise<void>;
   lireFichier(chemin: string): Promise<Blob>;
+  /** Crée ou met à jour un lien (compte connecté). */
+  publierPartage(p: PartageDistant): Promise<void>;
+  /** Lit un lien actif, sans compte. Null s’il n’existe pas ou plus. */
+  lirePartage(id: string): Promise<PartageDistant | null>;
 }

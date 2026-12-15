@@ -72,3 +72,46 @@ create policy "fichiers : modifier les siens" on storage.objects
 drop policy if exists "fichiers : supprimer les siens" on storage.objects;
 create policy "fichiers : supprimer les siens" on storage.objects
   for delete using (bucket_id = 'fichiers' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 4. Partage d’un morceau par lien (comme Untitled). Une ligne par lien.
+--    Personne ne peut lister les partages : on lit un lien seulement en
+--    connaissant son identifiant, par la fonction lire_partage.
+create table if not exists public.partages (
+  id             uuid        primary key,
+  owner_id       uuid        not null default auth.uid() references auth.users (id) on delete cascade,
+  actif          boolean     not null default true,
+  telechargement boolean     not null default false,
+  titre          text        not null,
+  artiste        text,
+  audio          text        not null, -- chemin du son dans le stockage « fichiers »
+  cover          text,                 -- chemin de la cover, s’il y en a une
+  duree          real,
+  pics           jsonb,
+  modifie_le     timestamptz not null default now()
+);
+
+alter table public.partages enable row level security;
+
+drop policy if exists "partages : gérer les siens" on public.partages;
+create policy "partages : gérer les siens" on public.partages
+  for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+create or replace function public.lire_partage(lien uuid)
+returns setof public.partages
+language sql stable security definer set search_path = public as $$
+  select * from public.partages where id = lien and actif;
+$$;
+grant execute on function public.lire_partage(uuid) to anon, authenticated;
+
+-- Un fichier se lit sans compte seulement s’il est le son ou la cover d’un
+-- lien actif. Les autres fichiers restent privés.
+create or replace function public.fichier_partage(chemin text)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.partages p where p.actif and (p.audio = chemin or p.cover = chemin));
+$$;
+grant execute on function public.fichier_partage(text) to anon, authenticated;
+
+drop policy if exists "fichiers : lire ceux partagés" on storage.objects;
+create policy "fichiers : lire ceux partagés" on storage.objects
+  for select using (bucket_id = 'fichiers' and public.fichier_partage(name));

@@ -21,7 +21,7 @@ declare global {
 }
 
 let distant: Distant | null = null;
-async function serveur(): Promise<Distant> {
+export async function serveur(): Promise<Distant> {
   if (distant) return distant;
   if (import.meta.env.DEV && window.__ctrlappDistant) distant = window.__ctrlappDistant;
   else distant = (await import("./supabase")).creerDistantSupabase();
