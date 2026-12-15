@@ -11,20 +11,45 @@ import { useCompte } from "@/stores/compte";
 import type { Morceau } from "@/types";
 import { Vignette, versionAEcouter } from "./communs";
 
-/** Exporte le fichier audio : menu de partage du téléphone (Fichiers, Instagram,
-    AirDrop…), sinon téléchargement sur l’ordinateur. */
-export async function envoyerFichier(morceau: Morceau) {
+/** Le navigateur sait-il envoyer un fichier (menu de partage du système) ? */
+const peutEnvoyer = typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [new File([""], "son.wav", { type: "audio/wav" })] });
+
+/** Le fichier audio du morceau, nommé d’après son titre. */
+async function fichierDe(morceau: Morceau) {
   const version = versionAEcouter(morceau, await depots.versions.trouver("morceauId", morceau.id));
   const f = version && (await depots.fichiers.obtenir(version.fichierId));
-  if (!f) return;
+  if (!f) return null;
   const extension = f.nom.match(/\.[^.]+$/)?.[0] ?? "";
-  const fichier = new File([f.blob], `${morceau.titre}${extension}`, { type: f.type });
-  if (navigator.canShare?.({ files: [fichier] })) return void (await navigator.share({ files: [fichier], title: morceau.titre }).catch(() => {}));
+  return new File([f.blob], `${morceau.titre}${extension}`, { type: f.type });
+}
+
+/** « Télécharger » enregistre le fichier sur l’appareil ; « Envoyer » ouvre le
+    menu de partage du système (AirDrop, Messages, Instagram…). */
+export async function exporterFichier(morceau: Morceau, mode: "telecharger" | "envoyer") {
+  const fichier = await fichierDe(morceau);
+  if (!fichier) return;
+  if (mode === "envoyer" && peutEnvoyer) return void (await navigator.share({ files: [fichier], title: morceau.titre }).catch(() => {}));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(fichier);
   a.download = fichier.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Boutons d’export, sans compte comme avec. */
+function Export({ morceau }: { morceau: Morceau }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Bouton variante="contour" icone="telecharger" onClick={() => void exporterFichier(morceau, "telecharger")}>
+        Télécharger le fichier
+      </Bouton>
+      {peutEnvoyer && (
+        <Bouton variante="contour" icone="partager" onClick={() => void exporterFichier(morceau, "envoyer")}>
+          Envoyer…
+        </Bouton>
+      )}
+    </div>
+  );
 }
 
 /** Partager un morceau, comme Untitled : un lien d’écoute public (avec ou sans
@@ -111,9 +136,7 @@ export function PartageMorceau({ morceau: initial, ouverte, onFermer }: { morcea
             </Link>
             .
           </p>
-          <Bouton variante="contour" icone="telecharger" className="self-start" onClick={() => void envoyerFichier(morceau)}>
-            Exporter le fichier
-          </Bouton>
+          <Export morceau={morceau} />
         </div>
       )}
 
@@ -139,11 +162,11 @@ export function PartageMorceau({ morceau: initial, ouverte, onFermer }: { morcea
             </button>
             <button
               type="button"
-              onClick={() => void envoyerFichier(morceau)}
+              onClick={() => void exporterFichier(morceau, "telecharger")}
               className="flex items-center gap-3 border-t border-filet px-5 py-4 text-left hover:bg-fond"
             >
               <Icone nom="telecharger" taille={18} className="text-texte-2" />
-              Exporter le fichier
+              Télécharger le fichier
             </button>
             <button
               type="button"
@@ -161,9 +184,7 @@ export function PartageMorceau({ morceau: initial, ouverte, onFermer }: { morcea
       {session && !lien && (
         <div className="flex flex-col gap-4">
           <p className="text-texte-2">{fr("Crée un lien : la personne écoute dans son navigateur, sans compte.")}</p>
-          <Bouton variante="contour" icone="telecharger" className="self-start" onClick={() => void envoyerFichier(morceau)}>
-            Exporter le fichier
-          </Bouton>
+          <Export morceau={morceau} />
         </div>
       )}
       {erreur && <p role="alert" className="text-libelle text-texte-2">{fr(erreur)}</p>}
