@@ -202,3 +202,70 @@
     opacity: 1;
   }
 }
+
+/* ---------- Board : poignée d’agrandissement (reprise de ctrl.mind) ----------
+   Au repos, un arc discret épouse le coin (au survol ou bloc choisi). Quand le
+   pointeur l’approche, le coin s’allume en orange puis se brise en deux petits
+   traits qui s’écartent, sur une courbe à rebond ; pendant le geste, ils
+   s’allongent, comme étirés. */
+.poignee {
+  --ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --doux: cubic-bezier(0.22, 1, 0.36, 1);
+  --r: 17px; /* rayon intérieur du coin d’une carte (arrondi 18, filet 1) */
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 26px;
+  height: 26px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.poignee[data-forme="zone"] { --r: 27px; }
+.poignee > span { position: absolute; pointer-events: none; }
+.pg-arc {
+  right: 0;
+  bottom: 0;
+  width: var(--r);
+  height: var(--r);
+  border-right: 1.5px solid var(--texte-2);
+  border-bottom: 1.5px solid var(--texte-2);
+  border-bottom-right-radius: var(--r);
+  opacity: 0;
+  transform-origin: 100% 100%;
+  transition: opacity 0.2s var(--doux), border-color 0.18s var(--doux), transform 0.3s var(--doux);
+}
+.pg-v,
+.pg-h {
+  background: var(--accent);
+  border-radius: 2px;
+  opacity: 0;
+  transition: transform 0.55s var(--ressort), opacity 0.16s var(--doux);
+}
+.pg-v { right: 0; bottom: calc(var(--r) - 2px); width: 2px; height: 11px; transform-origin: 50% 100%; transform: translateY(4px) scaleY(0.2); }
+.pg-h { bottom: 0; right: calc(var(--r) - 2px); height: 2px; width: 11px; transform-origin: 100% 50%; transform: translateX(4px) scaleX(0.2); }
+.group:hover > .poignee .pg-arc,
+.poignee[data-choisi] .pg-arc { opacity: 1; }
+/* Le pointeur approche : le coin passe à l’orange, puis se brise. */
+.poignee:hover .pg-arc,
+.en-redim > .poignee .pg-arc {
+  border-color: var(--accent);
+  opacity: 0;
+  transform: scale(0.55);
+  transition: border-color 0.12s var(--doux), opacity 0.22s var(--doux) 0.1s, transform 0.3s var(--doux) 0.1s;
+}
+.poignee:hover .pg-v,
+.en-redim > .poignee .pg-v { opacity: 1; transform: translateY(-3px) scaleY(1); transition-delay: 0.08s; }
+.poignee:hover .pg-h,
+.en-redim > .poignee .pg-h { opacity: 1; transform: translateX(-3px) scaleX(1); transition-delay: 0.08s; }
+/* Pendant le geste : les deux traits s’allongent et s’écartent, tirés. */
+.en-redim > .poignee .pg-v { transform: translateY(-6px) scaleY(1.45); transition-delay: 0s; }
+.en-redim > .poignee .pg-h { transform: translateX(-6px) scaleX(1.45); transition-delay: 0s; }
+@media (hover: none) {
+  .poignee { width: 40px; height: 40px; }
+  .poignee[data-choisi] .pg-v { opacity: 1; transform: translateY(-3px) scaleY(1); }
+  .poignee[data-choisi] .pg-h { opacity: 1; transform: translateX(-3px) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-arc, .pg-v, .pg-h { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}

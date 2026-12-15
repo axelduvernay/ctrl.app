@@ -602,7 +602,11 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
         if (chevauche || deborde) return;
         setPositions(new Map([...serres].map(([id, r]) => [id, { x: r.x, y: r.y }])));
       }
-      setTaillesTemp(new Map([[b.id, { w, h: b.type === "zone" || b.type === "image" || b.type === "dessin" ? h : (rects.get(b.id)?.h ?? h) }]]));
+      // Cartes (note, tâche, tracklist…) : on peut aussi les étirer vers le bas ;
+      // leur contenu garde toujours sa place (hauteur minimale).
+      const fixe = b.type === "zone" || b.type === "image" || b.type === "dessin";
+      const etiree = Math.abs(e.clientY - geste.ey) > 4 || !!b.hauteur;
+      setTaillesTemp(new Map([[b.id, { w, h: fixe || etiree ? h : (rects.get(b.id)?.h ?? h) }]]));
     }
   }
 
@@ -698,7 +702,8 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
       memoriser();
       const t = taillesTemp.get(g.id);
       const b = parId.get(g.id)!;
-      if (t) await modifierBloc(g.id, { largeur: Math.round(t.w), ...(b.type === "zone" || b.type === "image" || b.type === "dessin" ? { hauteur: Math.round(t.h) } : {}) });
+      const etiree = Math.abs(e.clientY - g.ey) > 4 || !!b.hauteur;
+      if (t) await modifierBloc(g.id, { largeur: Math.round(t.w), ...(b.type === "zone" || b.type === "image" || b.type === "dessin" || etiree ? { hauteur: Math.round(t.h) } : {}) });
       if (positions.size) await deplacerBlocs([...positions].map(([id, pos]) => ({ id, ...pos })));
       setTaillesTemp(new Map());
       setPositions(new Map());
@@ -1042,7 +1047,7 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
         ref={mesurer}
         data-bloc={b.id}
         onPointerDown={(e) => debutBloc(e, b)}
-        className={`group absolute transition-opacity duration-150 ${outil === "selection" && !espace ? "cursor-grab" : ""} ${estAttenue(b) ? "opacity-25" : ""} ${
+        className={`group absolute transition-opacity duration-150 ${geste?.type === "taille" && geste.id === b.id ? "en-redim" : ""} ${outil === "selection" && !espace ? "cursor-grab" : ""} ${estAttenue(b) ? "opacity-25" : ""} ${
           choisi ? "rounded-[20px] outline outline-1 outline-offset-2 outline-texte-2" : ""
         } ${zoneCible === b.id ? "rounded-[30px] outline outline-2 outline-offset-2 outline-texte" : ""} ${resultats?.includes(b.id) ? "rounded-[20px] outline outline-1 outline-offset-4 outline-texte" : ""}`}
         style={{
@@ -1061,17 +1066,20 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
             choisi && selection.size === 1 ? "opacity-100" : "opacity-0 group-hover:opacity-100"
           }`}
         />
-        {redimensionnable && choisi && selection.size === 1 && (
-          // Poignée comme dans ctrl.mind : deux traits orange posés sur les bords,
-          // juste avant l’arrondi du coin. Tout le coin s’attrape.
+        {redimensionnable && (selection.size <= 1 || choisi) && (
+          // Poignée comme dans ctrl.mind (styles .poignee dans index.css) : un arc
+          // au coin, qui se brise en deux traits orange quand on l’approche.
           <span
             role="presentation"
             title="Redimensionner (Maj : proportions, Option : depuis le centre)"
             onPointerDown={(e) => debutTaille(e, b)}
-            className="absolute -right-2 -bottom-2 z-10 size-10 cursor-nwse-resize"
+            className="poignee"
+            data-forme={b.type === "zone" ? "zone" : undefined}
+            data-choisi={choisi && selection.size === 1 ? "" : undefined}
           >
-            <span aria-hidden className="absolute right-[6.5px] bottom-[30px] h-4 w-[3px] rounded-full bg-accent" />
-            <span aria-hidden className="absolute right-[30px] bottom-[6.5px] h-[3px] w-4 rounded-full bg-accent" />
+            <span className="pg-arc" />
+            <span className="pg-v" />
+            <span className="pg-h" />
           </span>
         )}
       </div>

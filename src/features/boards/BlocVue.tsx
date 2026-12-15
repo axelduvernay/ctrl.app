@@ -146,7 +146,7 @@ function Note({ bloc }: { bloc: Bloc }) {
   const enEdition = edition?.id === bloc.id;
 
   return (
-    <div className={`${carte} flex flex-col gap-2 px-5 py-4`} style={{ width: bloc.largeur }}>
+    <div className={`${carte} flex flex-col gap-2 px-5 py-4`} style={{ width: bloc.largeur, minHeight: bloc.hauteur || undefined }}>
       <div className="flex items-start gap-3">
         <div className={`min-w-0 flex-1 ${bloc.fait ? "text-texte-2 line-through" : ""}`}>
           {enEdition ? (
@@ -238,9 +238,9 @@ function CaseACocher({ coche, libelle, onClick }: { coche: boolean; libelle: str
 function BlocTache({ bloc }: { bloc: Bloc }) {
   const { taches, basculerFait } = useBoard();
   const tache = taches.find((t) => t.id === bloc.refId);
-  if (!tache) return <div className={`${carte} px-5 py-4 text-texte-2`} style={{ width: bloc.largeur }}>Tâche supprimée</div>;
+  if (!tache) return <div className={`${carte} px-5 py-4 text-texte-2`} style={{ width: bloc.largeur, minHeight: bloc.hauteur || undefined }}>Tâche supprimée</div>;
   return (
-    <div className={`${carte} flex flex-col gap-2 px-5 py-4`} style={{ width: bloc.largeur }}>
+    <div className={`${carte} flex flex-col gap-2 px-5 py-4`} style={{ width: bloc.largeur, minHeight: bloc.hauteur || undefined }}>
       <div className="flex items-center gap-4">
         <TexteLigne
           id={bloc.id}
@@ -323,7 +323,7 @@ function Tracklist({ bloc }: { bloc: Bloc }) {
     return v ? [{ fichierId: v.fichierId, titre: m.titre, sousTitre: projet?.titre ?? bloc.titre, morceauId: m.id, coverFichierId: m.coverFichierId }] : [];
   });
   return (
-    <div className={`${carte} flex flex-col gap-1 p-3`} style={{ width: bloc.largeur }}>
+    <div className={`${carte} flex flex-col gap-1 p-3`} style={{ width: bloc.largeur, minHeight: bloc.hauteur || undefined }}>
       <div className="flex items-center gap-2 px-2 py-1">
         <Icone nom="tracklist" taille={16} className="text-texte-2" />
         <TexteLigne
@@ -393,7 +393,7 @@ function Dossier({ bloc }: { bloc: Bloc }) {
   const { fichiers, memoriser } = useBoard();
   const liste = (bloc.fichierIds ?? []).map((id) => fichiers.get(id)).filter((f): f is NonNullable<typeof f> => !!f);
   return (
-    <div className={`${carte} flex flex-col gap-1 p-3`} style={{ width: bloc.largeur }}>
+    <div className={`${carte} flex flex-col gap-1 p-3`} style={{ width: bloc.largeur, minHeight: bloc.hauteur || undefined }}>
       <div className="flex items-center gap-2 px-2 py-1">
         <Icone nom="dossier" taille={16} className="text-texte-2" />
         <TexteLigne id={bloc.id} valeur={bloc.titre} placeholder="Dossier" onEnregistrer={(titre) => void modifierBloc(bloc.id, { titre: titre.trim() || "Dossier" })} className="flex-1" />
