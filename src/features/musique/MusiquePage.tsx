@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Bouton, BoutonIcone } from "@/components/Bouton";
-import { ChampTexte, Option, Segmente } from "@/components/Champs";
+import { ChampTexte, Option } from "@/components/Champs";
 import { EnTete } from "@/components/EnTete";
 import { EtatVide } from "@/components/EtatVide";
 import { Icone } from "@/components/Icone";
@@ -10,7 +10,7 @@ import { MenuDeroulant } from "@/components/MenuDeroulant";
 import { Modale } from "@/components/Modale";
 import { PastilleStatut } from "@/components/PastilleStatut";
 import { depots, useRequete } from "@/data";
-import { typeProjet, typesProjet } from "@/content/statuts";
+import { typeProjet } from "@/content/statuts";
 import { fr } from "@/content/typo";
 import { ACCEPTE_AUDIO, choisirFichiers } from "@/lib/choisirFichiers";
 import { duree } from "@/lib/format";
@@ -366,7 +366,7 @@ function LigneDossier({ dossier, nombre, onMenu }: { dossier: Dossier; nombre: n
 function Fenetres({ fenetre, onFermer, dossiers, ici }: { fenetre: Fenetre; onFermer(): void; dossiers: Dossier[]; ici: Id | null }) {
   const naviguer = useNavigate();
   const [titre, setTitre] = useState("");
-  const [type, setType] = useState<TypeProjet>("ep");
+  const type: TypeProjet = "ep"; // réglable ensuite sur la page du projet
   const fermer = () => {
     setTitre("");
     onFermer();
@@ -419,7 +419,6 @@ function Fenetres({ fenetre, onFermer, dossiers, ici }: { fenetre: Fenetre; onFe
             autoFocus
             maxLength={120}
           />
-          {fenetre === "projet" && <Segmente libelle="Type" options={typesProjet.filter((t) => t.valeur !== "tracklist")} valeur={type} onChange={setType} />}
         </form>
       </Modale>
     );

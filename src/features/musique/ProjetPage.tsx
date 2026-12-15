@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Bouton, BoutonIcone } from "@/components/Bouton";
-import { Option, Segmente } from "@/components/Champs";
+import { Option } from "@/components/Champs";
 import { LecteurAudio } from "@/components/LecteurAudio";
 import { Modale } from "@/components/Modale";
 import { PastilleStatut } from "@/components/PastilleStatut";
@@ -14,6 +14,7 @@ import { ACCEPTE_AUDIO, choisirFichiers } from "@/lib/choisirFichiers";
 import { fr } from "@/content/typo";
 import { ActionsEnTete } from "@/app/ActionsEnTete";
 import { FilAriane } from "@/components/FilAriane";
+import { ChoixDiscret } from "@/components/ChoixDiscret";
 import type { Piste as PisteLecteur } from "@/stores/lecteur";
 
 /** Projet : liste ordonnée de morceaux, à écouter dans l’ordre. */
@@ -94,7 +95,10 @@ export function ProjetPage() {
           className="[&>span]:sr-only"
           classeChamp="-mx-2 w-full rounded-12 bg-transparent px-2 text-page text-texte hover:bg-surface focus:bg-surface focus:outline-none"
         />
-        <Segmente libelle="Type" options={typesProjet} valeur={projet.type} onChange={(type) => void depots.projets.modifier(projet.id, { type })} />
+        <div className="-mt-3 flex items-center gap-3 text-libelle text-texte-2">
+          <ChoixDiscret libelle="Type" valeur={projet.type} options={typesProjet} onChange={(type) => void depots.projets.modifier(projet.id, { type })} />
+          {pistes.length > 0 && <span className="tabular-nums">{pistes.length === 1 ? "1 morceau" : `${pistes.length} morceaux`}</span>}
+        </div>
       </div>
 
       <DepotFichiers accept={ACCEPTE_AUDIO} multiple onFichiers={(l) => void importer(l)}>

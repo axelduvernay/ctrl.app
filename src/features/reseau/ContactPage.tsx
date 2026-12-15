@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Bouton } from "@/components/Bouton";
-import { ChampSelect, Option, ZoneTexte } from "@/components/Champs";
+import { Option, ZoneTexte } from "@/components/Champs";
 import { Icone } from "@/components/Icone";
 import { Modale } from "@/components/Modale";
 import { PastilleStatut } from "@/components/PastilleStatut";
@@ -11,9 +11,10 @@ import { fr } from "@/content/typo";
 import { ajouterJours, dateRelative, jourIso, libelleJour } from "@/lib/format";
 import { ActionsEnTete } from "@/app/ActionsEnTete";
 import { FilAriane } from "@/components/FilAriane";
+import { ChoixDiscret } from "@/components/ChoixDiscret";
 import { ChampEnregistre } from "@/features/musique/communs";
 import { basculerTache } from "@/features/taches/actions";
-import type { Contact, Envoi, Morceau, RoleContact } from "@/types";
+import type { Contact, Envoi, Morceau } from "@/types";
 import { basculerMorceauEchange, libellesStatut, marquerOuvert, modifierContact, programmerRelance, supprimerContact } from "./actions";
 
 export function ContactPage() {
@@ -56,13 +57,16 @@ export function ContactPage() {
           <ActionsEnTete />
         </div>
         <div className="flex items-start justify-between gap-6">
-          <ChampEnregistre
-            libelle="Nom"
-            valeur={contact.nom}
-            onEnregistrer={(nom) => nom.trim() && void modifierContact(contact.id, { nom: nom.trim() })}
-            className="min-w-0 flex-1 [&>span]:sr-only"
-            classeChamp="-mx-2 w-full rounded-12 bg-transparent px-2 text-page text-texte hover:bg-surface focus:bg-surface focus:outline-none"
-          />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <ChampEnregistre
+              libelle="Nom"
+              valeur={contact.nom}
+              onEnregistrer={(nom) => nom.trim() && void modifierContact(contact.id, { nom: nom.trim() })}
+              className="[&>span]:sr-only"
+              classeChamp="-mx-2 w-full rounded-12 bg-transparent px-2 text-page text-texte hover:bg-surface focus:bg-surface focus:outline-none"
+            />
+            <ChoixDiscret libelle="Rôle" valeur={contact.role} options={rolesContact} onChange={(role) => void modifierContact(contact.id, { role })} />
+          </div>
           <Bouton icone="envoyer" onClick={() => naviguer(`/reseau/envoi?contact=${contact.id}`)}>
             Écrire un mail
           </Bouton>
@@ -147,12 +151,6 @@ export function ContactPage() {
         </div>
 
         <aside className="flex flex-col gap-6">
-          <ChampSelect
-            libelle="Rôle"
-            valeur={contact.role}
-            options={[...rolesContact]}
-            onChange={(role) => void modifierContact(contact.id, { role: role as RoleContact })}
-          />
           <ChampEnregistre libelle="Mail" valeur={contact.email} placeholder="nom@exemple.fr" onEnregistrer={(email) => void modifierContact(contact.id, { email: email.trim() })} />
           <ChampsLibres contact={contact} />
 

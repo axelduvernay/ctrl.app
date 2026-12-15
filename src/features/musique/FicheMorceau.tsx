@@ -5,10 +5,10 @@ import { ChampSelect, ZoneTexte } from "@/components/Champs";
 import { FilAriane } from "@/components/FilAriane";
 import { Icone } from "@/components/Icone";
 import { LecteurAudio } from "@/components/LecteurAudio";
-import { MenuDeroulant } from "@/components/MenuDeroulant";
+import { ChoixDiscret } from "@/components/ChoixDiscret";
 import { Modale } from "@/components/Modale";
 import { depots, useRequete } from "@/data";
-import { statut as infoStatut, statuts } from "@/content/statuts";
+import { statuts } from "@/content/statuts";
 import { fr } from "@/content/typo";
 import { ACCEPTE_AUDIO, choisirFichiers } from "@/lib/choisirFichiers";
 import { dateRelative } from "@/lib/format";
@@ -114,31 +114,7 @@ export function FicheMorceau() {
 /* ---------- Statut : menu discret ---------- */
 
 function ChoixStatut({ morceau }: { morceau: Morceau }) {
-  const actuel = infoStatut(morceau.statut);
-  return (
-    <MenuDeroulant
-      libelle="Statut"
-      elements={statuts.map((s) => ({
-        libelle: s.libelle,
-        couleur: s.couleur,
-        actif: s.valeur === morceau.statut,
-        onClick: () => void modifierMorceau(morceau.id, { statut: s.valeur }),
-      }))}
-      declencheur={(ouvert, basculer) => (
-        <button
-          type="button"
-          onClick={basculer}
-          aria-expanded={ouvert}
-          aria-label={`Statut : ${actuel.libelle}`}
-          className="-ml-2 inline-flex h-8 items-center gap-2 rounded-full px-2 text-texte-2 transition-colors duration-150 hover:bg-surface hover:text-texte"
-        >
-          <span aria-hidden className="size-2 rounded-full" style={{ background: actuel.couleur }} />
-          {actuel.libelle}
-          <Icone nom="chevronBas" taille={14} />
-        </button>
-      )}
-    />
-  );
+  return <ChoixDiscret libelle="Statut" valeur={morceau.statut} options={statuts} onChange={(statut) => void modifierMorceau(morceau.id, { statut })} />;
 }
 
 /* ---------- Le son et ses versions ---------- */
