@@ -6,9 +6,9 @@ import { ChampTexte, Compteur, Option, Segmente } from "@/components/Champs";
 import { Progression } from "@/components/Progression";
 import { depots, useRequete } from "@/data";
 import { integrations } from "@/integrations";
-import { terminerOnboarding, type ReponsesOnboarding } from "@/features/parcours/actions";
-import { genererParcours, deuxChiffres } from "@/features/parcours/regles";
-import { contenuEtape, parcoursParCas } from "@/content/parcours";
+import { lireParcours, terminerOnboarding, type ReponsesOnboarding } from "@/features/parcours/actions";
+import { deuxChiffres } from "@/features/parcours/regles";
+import { contenuDe } from "@/content/parcours";
 import { fr } from "@/content/typo";
 import { Icone } from "@/components/Icone";
 import { ConnexionCompte } from "@/app/ConnexionCompte";
@@ -95,7 +95,7 @@ export function OnboardingPage() {
     if (profils) return <ConnecteParLien email={session.email} onContinuer={() => useCompte.getState().maj({ viaLien: false })} />;
   }
 
-  if (termine && dejaPublie) return <Resultat dejaPublie={dejaPublie} onCommencer={() => naviguer("/", { replace: true })} />;
+  if (termine) return <Resultat onCommencer={() => naviguer("/", { replace: true })} />;
 
   const basculerReseau = (plateforme: string) =>
     setReseaux((r) =>
@@ -354,10 +354,12 @@ function ConnecteParLien({ email, onContinuer }: { email: string; onContinuer():
 
 /* ---------- Résultat : le parcours généré ---------- */
 
-function Resultat({ dejaPublie, onCommencer }: { dejaPublie: DejaPublie; onCommencer(): void }) {
-  const { cas, titre, etapes } = genererParcours(dejaPublie);
+function Resultat({ onCommencer }: { onCommencer(): void }) {
+  // Le parcours vient d’être créé : on montre ce qui a été généré, et pourquoi.
+  const { donnees } = useRequete(lireParcours);
+  if (!donnees?.parcours) return null;
+  const { parcours, etapes, enCours } = donnees;
   const total = deuxChiffres(etapes.length);
-  const sautees = cas === "B" ? parcoursParCas.A.etapes.filter((c) => c === "distributeur" || c === "metadonnees") : [];
 
   return (
     <Cadre
@@ -372,32 +374,30 @@ function Resultat({ dejaPublie, onCommencer }: { dejaPublie: DejaPublie; onComme
       <section className="flex flex-col gap-12">
         <div className="flex flex-col gap-4">
           <p className="text-libelle text-texte-2">Ton parcours</p>
-          <h1 className="text-titre">{titre}</h1>
-          <p className="max-w-[560px] text-texte-2">
-            {fr(cas === "A"
-              ? "De la maquette au morceau publié, une étape à la fois."
-              : "Tu publies déjà : régularité, playlists, stats et réseau.")}
-          </p>
+          <h1 className="text-titre">{parcours.titre}</h1>
+          <p className="max-w-[560px] text-texte-2">{fr("Construit à partir de tes réponses. Tu pourras le modifier.")}</p>
         </div>
 
-        {sautees.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <p className="text-libelle text-texte-2">{fr("Étapes sautées : tu connais déjà les distributeurs")}</p>
-            <p className="text-texte-2 line-through">{sautees.map((c) => contenuEtape(c)?.titre).join(" · ")}</p>
-          </div>
-        )}
-
-        <ol className="grid max-w-[880px] gap-x-12 gap-y-4 border-t border-filet pt-8 sm:grid-cols-2">
-          {etapes.map((cle, i) => (
-            <li key={cle} className="flex items-baseline gap-4">
-              <span className={`w-6 text-libelle tabular-nums ${i === 0 ? "text-numero" : "text-texte-2"}`}>{deuxChiffres(i + 1)}</span>
-              <span className={i === 0 ? "text-texte" : "text-texte-2"}>{contenuEtape(cle)?.titre}</span>
-            </li>
-          ))}
+        <ol className="grid max-w-[880px] gap-x-12 gap-y-5 border-t border-filet pt-8 sm:grid-cols-2">
+          {etapes.map((e) => {
+            const faite = e.statut === "validee";
+            const actuelle = e.id === enCours?.id;
+            return (
+              <li key={e.id} className="flex items-baseline gap-4">
+                <span className={`w-6 shrink-0 text-libelle tabular-nums ${actuelle ? "text-numero" : "text-texte-2"}`}>{deuxChiffres(e.ordre)}</span>
+                <span className="flex flex-col gap-0.5">
+                  <span className={`${actuelle ? "text-texte" : "text-texte-2"} ${faite ? "line-through" : ""}`}>{contenuDe(e).titre}</span>
+                  {e.raison && <span className="text-libelle text-texte-2">{fr(e.raison)}</span>}
+                </span>
+              </li>
+            );
+          })}
         </ol>
-        <p className="text-libelle text-texte-2 tabular-nums">
-          Tu commences à l’étape 01 /{total}.
-        </p>
+        {enCours && (
+          <p className="text-libelle text-texte-2 tabular-nums">
+            Tu commences à l’étape {deuxChiffres(enCours.ordre)} /{total}.
+          </p>
+        )}
       </section>
     </Cadre>
   );

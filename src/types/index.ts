@@ -80,6 +80,12 @@ export interface Etape extends Entite {
   explicationPerso?: string | null;
   /** Date objectif fixée par l’artiste pour finir l’étape. */
   objectif?: Jour | null;
+  /** Pourquoi l’étape est là, d’après le questionnaire (« Tu es beatmaker »). */
+  raison?: string | null;
+  /** Validée par l’app d’après ce que l’artiste a fait (« Cover importée »). */
+  valideeAuto?: string | null;
+  /** Rouverte à la main : l’app ne la revalide plus d’elle-même. */
+  autoIgnoree?: boolean;
 }
 
 /* ---------- Musique ---------- */

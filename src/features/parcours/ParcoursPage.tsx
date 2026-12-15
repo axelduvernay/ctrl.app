@@ -14,6 +14,7 @@ import { FilAriane } from "@/components/FilAriane";
 import { ChampEnregistre } from "@/features/musique/communs";
 import { jourIso } from "@/lib/format";
 import { ObjectifEtape } from "./ObjectifEtape";
+import { CONDITIONS_AUTO } from "./auto";
 import {
   ajouterEtape,
   deplacerEtape,
@@ -87,7 +88,7 @@ export function ParcoursPage() {
           <NumeroEtape numero={deuxChiffres(termine ? etapes.length : (enCours?.ordre ?? 1))} total={total} taille={112} />
         )}
       </div>
-      {etapes.length > 0 && <Progression total={etapes.length} faites={faites} enCours={!termine} />}
+      {etapes.length > 0 && <Progression total={etapes.length} faites={faites} enCours={!termine} etats={etapes.map((e) => e.statut)} />}
 
       {termine && !modification && (
         <p className="text-texte-2">Tout est validé.</p>
@@ -172,7 +173,7 @@ function LigneEtape({ etape, total, ouverte }: { etape: Etape; total: string; ou
               <span className="flex items-center gap-3 text-libelle text-texte-2">
                 <span className="flex items-center gap-1.5 text-texte">
                   <Icone nom="valide" taille={16} className="text-accent" />
-                  Validée
+                  {etape.valideeAuto ? fr(etape.valideeAuto) : "Validée"}
                 </span>
                 <button type="button" onClick={() => void rouvrirEtape(etape)} className="underline-offset-4 hover:underline">
                   Annuler
@@ -183,7 +184,11 @@ function LigneEtape({ etape, total, ouverte }: { etape: Etape; total: string; ou
           {ouverte && (
             <>
               <ObjectifEtape etape={etape} />
+              {etape.raison && <p className="text-libelle text-texte-2">{fr(`Dans ton parcours parce que : ${etape.raison.charAt(0).toLowerCase()}${etape.raison.slice(1)}.`)}</p>}
               {contenu.explication && <p className="max-w-[640px] text-texte-2">{contenu.explication}</p>}
+              {CONDITIONS_AUTO[etape.cle] && !etape.autoIgnoree && (
+                <p className="text-libelle text-texte-2">{fr(`Elle se validera toute seule ${CONDITIONS_AUTO[etape.cle]}.`)}</p>
+              )}
               <div className="flex flex-wrap items-center gap-3">
                 <Bouton onClick={() => void validerEtape(etape)}>Valider l’étape</Bouton>
                 {contenu.action && (

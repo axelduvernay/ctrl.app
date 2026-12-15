@@ -3,13 +3,13 @@
 import { depots } from "@/data";
 import type { Etape, Nouveau, Profil } from "@/types";
 import { ajouterJours } from "@/lib/format";
-import { genererParcours, niveauDepuis } from "./regles";
+import { genererParcours, niveauDepuis, type EtapeGeneree } from "./regles";
 
 export type ReponsesOnboarding = Omit<Nouveau<Profil>, "niveau" | "onboardingTermineAt">;
 
 /** Fin du questionnaire : crée le profil, le parcours et ses étapes. */
 export async function terminerOnboarding(reponses: ReponsesOnboarding) {
-  const { cas, titre, etapes } = genererParcours(reponses.dejaPublie);
+  const { cas, titre, etapes } = genererParcours(reponses);
 
   // Refaire le questionnaire remplace l’ancien profil et l’ancien parcours.
   for (const p of await depots.profils.lister()) await depots.profils.supprimer(p.id);
@@ -17,22 +17,25 @@ export async function terminerOnboarding(reponses: ReponsesOnboarding) {
   for (const p of await depots.parcours.lister()) await depots.parcours.supprimer(p.id);
 
   const parcours = await depots.parcours.creer({ cas, titre });
-  // Distributeur déjà choisi : l’étape « Choisir un distributeur » est validée d’office.
-  const dejaFaite = (cle: string) => cle === "distributeur" && reponses.distributeur === "oui";
-  await Promise.all(
-    etapes.map((cle, i) =>
-      depots.etapes.creer({
-        parcoursId: parcours.id,
-        cle,
-        ordre: i + 1,
-        statut: dejaFaite(cle) ? "validee" : "a-faire",
-        morceauId: null,
-        valideeAt: dejaFaite(cle) ? new Date().toISOString() : null,
-      }),
-    ),
-  );
+  await creerEtapes(parcours.id, etapes, null);
   await depots.profils.creer({ ...reponses, niveau: 1, onboardingTermineAt: new Date().toISOString() });
   await recalculer(parcours.id);
+}
+
+/** Crée les étapes générées. Une étape déjà faite d’après les réponses
+    (distributeur déjà choisi) est validée d’office. */
+async function creerEtapes(parcoursId: string, etapes: EtapeGeneree[], morceauId: string | null) {
+  const maintenant = new Date().toISOString();
+  for (const [i, e] of etapes.entries())
+    await depots.etapes.creer({
+      parcoursId,
+      cle: e.cle,
+      ordre: i + 1,
+      statut: e.faite ? "validee" : "a-faire",
+      morceauId,
+      valideeAt: e.faite ? maintenant : null,
+      raison: e.raison,
+    });
 }
 
 /** Valide une étape : la suivante passe en cours, le niveau monte. */
@@ -41,15 +44,16 @@ export async function validerEtape(etape: Etape) {
   await recalculer(etape.parcoursId);
 }
 
-/** Annule la validation d’une étape (clic par erreur). */
+/** Annule la validation d’une étape (clic par erreur). Si l’app l’avait
+    validée d’elle-même, elle ne le refera plus. */
 export async function rouvrirEtape(etape: Etape) {
-  await depots.etapes.modifier(etape.id, { statut: "a-faire", valideeAt: null });
+  await depots.etapes.modifier(etape.id, { statut: "a-faire", valideeAt: null, valideeAuto: null, autoIgnoree: !!etape.valideeAuto || etape.autoIgnoree });
   await recalculer(etape.parcoursId);
 }
 
 /** Une seule étape en cours : la première non validée. Le niveau suit.
     Les numéros sont remis à 1, 2, 3… dans l’ordre. */
-async function recalculer(parcoursId: string) {
+export async function recalculer(parcoursId: string) {
   const etapes = (await depots.etapes.trouver("parcoursId", parcoursId)).sort((a, b) => a.ordre - b.ordre);
   for (const [i, e] of etapes.entries()) {
     if (e.ordre !== i + 1) {
@@ -137,18 +141,9 @@ export async function revenirAuParcoursPropose() {
   const anciennes = await depots.etapes.trouver("parcoursId", parcours.id);
   const morceauId = anciennes[0]?.morceauId ?? null;
   for (const e of anciennes) await depots.etapes.supprimer(e.id);
-  const { titre, etapes } = genererParcours(profil.dejaPublie);
-  await depots.parcours.modifier(parcours.id, { titre });
-  const dejaFaite = (cle: string) => cle === "distributeur" && profil.distributeur === "oui";
-  for (const [i, cle] of etapes.entries())
-    await depots.etapes.creer({
-      parcoursId: parcours.id,
-      cle,
-      ordre: i + 1,
-      statut: dejaFaite(cle) ? "validee" : "a-faire",
-      morceauId,
-      valideeAt: dejaFaite(cle) ? new Date().toISOString() : null,
-    });
+  const { cas, titre, etapes } = genererParcours(profil);
+  await depots.parcours.modifier(parcours.id, { cas, titre });
+  await creerEtapes(parcours.id, etapes, morceauId);
   await recalculer(parcours.id);
 }
 

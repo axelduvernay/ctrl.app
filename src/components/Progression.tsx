@@ -7,10 +7,13 @@ interface Props {
   faites: number;
   /** Afficher l’étape en cours (segment clair). */
   enCours?: boolean;
+  /** État de chaque segment, quand les étapes ne sont pas validées dans l’ordre
+      (validation automatique) : remplace « faites » pour les couleurs. */
+  etats?: ("validee" | "en-cours" | "a-faire")[];
   className?: string;
 }
 
-export function Progression({ total, faites, enCours = true, className = "" }: Props) {
+export function Progression({ total, faites, enCours = true, etats, className = "" }: Props) {
   return (
     <div
       role="progressbar"
@@ -23,7 +26,17 @@ export function Progression({ total, faites, enCours = true, className = "" }: P
         <span
           key={i}
           className={`h-0.5 flex-1 rounded-full transition-colors duration-150 ${
-            i < faites ? "bg-accent" : i === faites && enCours ? "bg-texte" : "bg-filet"
+            etats
+              ? etats[i] === "validee"
+                ? "bg-accent"
+                : etats[i] === "en-cours" && enCours
+                  ? "bg-texte"
+                  : "bg-filet"
+              : i < faites
+                ? "bg-accent"
+                : i === faites && enCours
+                  ? "bg-texte"
+                  : "bg-filet"
           }`}
         />
       ))}

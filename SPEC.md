@@ -39,7 +39,7 @@ Résultat : un niveau et un parcours personnalisé, qui évoluent avec l'artiste
 
 ## Parcours
 
-Même structure pour tous (étapes numérotées /08), contenu différent selon le point de départ. Généré par des règles simples à partir des réponses, pas par une IA.
+Même structure pour tous (étapes numérotées), contenu différent selon les réponses. Généré par des règles simples à partir des réponses, pas par une IA.
 
 **Cas A - débutant** (jamais publié en streaming) :
 1. Choisir le son à sortir
@@ -56,6 +56,17 @@ Même structure pour tous (étapes numérotées /08), contenu différent selon l
 2. Proposer ses morceaux aux playlists
 3. Suivre les stats après chaque sortie
 4. Développer son réseau : collabs, envois
+
+**Adapté à toutes les réponses** (règles dans `src/features/parcours/regles.ts`) :
+- Aucun son en stock : « Finir une première maquette » (cas A) ou « Préparer ton prochain son » (cas B) en premier.
+- Beatmaker : « Envoyer tes prods à des artistes », juste après le mix (cas A) ou en deuxième (cas B). « Les deux » + objectif réseau : en fin de parcours. Titre « Sortir ta première prod ».
+- Déjà sur SoundCloud ou YouTube : titre « Passer au streaming ».
+- Aucun réseau : « Choisir un réseau pour parler de tes sons » remplace « Planifier le contenu réseaux ».
+- Objectifs : faire grandir ses réseaux ajoute « Poster chaque semaine » ; sortir régulièrement ajoute « Sortir à un rythme régulier » ; développer son réseau ajoute « Développer son réseau ».
+- Distributeur déjà choisi : l’étape est validée d’office.
+- Chaque étape ajoutée par une réponse affiche pourquoi (« Tu es beatmaker… »), sur l’écran de fin du questionnaire et sur l’étape en cours.
+
+**Validation automatique** (`src/features/parcours/auto.ts`) : l’app constate ce que l’artiste a fait et valide l’étape (son importé, son choisi, version finale validée, cover importée, checklist de sortie, date fixée, posts planifiés, statut Sorti, prods envoyées, trois contacts, deux sorties datées). Un message l’annonce ; l’étape affiche ce qui l’a validée (« Cover importée »). L’app ne dévalide jamais, et ne revalide pas une étape rouverte à la main. L’étape en cours dit ce qui la validera.
 
 Chaque étape = une explication courte + un bouton vers l'action concernée dans l'app. Exemple étape « Choisir un distributeur » : « C'est quoi un distributeur ? » en 2-3 phrases, puis lien vers la checklist de sortie du morceau.
 Le niveau évolue quand une étape est validée. Progression visible, jamais de note sur la créativité.

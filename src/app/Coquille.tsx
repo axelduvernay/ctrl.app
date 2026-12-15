@@ -4,6 +4,7 @@ import { depots, useRequete } from "@/data";
 import { useUi } from "@/stores/ui";
 import { BarreLaterale, BarreOnglets } from "./BarreLaterale";
 import { Ajout } from "./Ajout";
+import { SuiviParcours } from "./SuiviParcours";
 import { BarreLecture } from "./BarreLecture";
 import { useLecteur } from "@/stores/lecteur";
 import { rangerAnciennesCaptures } from "@/features/boards/actions";
@@ -55,6 +56,7 @@ export function Coquille() {
       <BarreOnglets />
       <Recherche />
       <Rappels />
+      <SuiviParcours />
     </div>
   );
 }

@@ -106,7 +106,7 @@ function BlocParcours({ donnees }: { donnees: Donnees }) {
         </div>
         <NumeroEtape numero={deuxChiffres(enCours.ordre)} total={total} taille={140} />
       </div>
-      <Progression total={etapes.length} faites={faites} />
+      <Progression total={etapes.length} faites={faites} etats={etapes.map((e) => e.statut)} />
       <div className="flex flex-wrap items-center gap-6">
         {contenu.action && (
           <Bouton

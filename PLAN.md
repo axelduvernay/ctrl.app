@@ -104,3 +104,9 @@ Un lot à la fois. Cocher quand le lot est fait et commité ; Axel valide au fil
 - [x] Calendrier : points dans les cases et agenda du mois
 - [x] Board au doigt : glisser à un doigt, pincer pour zoomer ; barres d’outils adaptées
 - [x] Installable sur l’écran d’accueil (manifeste, icônes, encoche de l’iPhone)
+
+## Lot 15 - Parcours adaptatif
+- [x] Parcours généré à partir de toutes les réponses (rôle, sons en stock, déjà publié, distributeur, réseaux, objectifs), avec la raison de chaque étape ajoutée
+- [x] Validation automatique des étapes d’après ce que l’artiste fait dans l’app, annoncée et expliquée
+- [x] Écran de fin du questionnaire : le parcours réellement créé, avec ses raisons
+- [x] Barre de progression fidèle quand les étapes sont validées dans le désordre

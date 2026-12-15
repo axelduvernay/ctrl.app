@@ -17,6 +17,34 @@ export interface ContenuEtape {
 }
 
 export const etapes = {
+  /* ---------- Étapes ajoutées selon les réponses ---------- */
+
+  "premiere-maquette": {
+    titre: "Finir une première maquette",
+    explication: "Pas besoin d’un morceau fini : une maquette qui tient debout suffit pour démarrer. Importe-la dans Musique.",
+    action: { libelle: "Importer un son", vers: "/musique" },
+  },
+  "prochain-son": {
+    titre: "Préparer ton prochain son",
+    explication: "Avance un nouveau morceau jusqu’à la maquette : c’est lui qui portera ta prochaine sortie. Importe-le dans Musique.",
+    action: { libelle: "Importer un son", vers: "/musique" },
+  },
+  "envoyer-prods": {
+    titre: "Envoyer tes prods à des artistes",
+    explication: "Choisis trois à cinq prods et envoie-les à des artistes avec qui tu aimerais bosser, avec un mail court. Relance une semaine après.",
+    action: { libelle: "Écrire un mail", vers: "/reseau/envoi" },
+  },
+  "ouvrir-reseau": {
+    titre: "Choisir un réseau pour parler de tes sons",
+    explication: "Un seul suffit pour commencer : celui où tu passes déjà du temps. Tu y posteras l’extrait et la cover avant la sortie.",
+    action: { libelle: "Voir le calendrier", vers: "/sorties" },
+  },
+  "poster-regulier": {
+    titre: "Poster chaque semaine",
+    explication: "Un post par semaine, même court : un extrait, une session, une cover. Planifie les trois prochains dans le calendrier.",
+    action: { libelle: "Planifier des posts", vers: "/sorties" },
+  },
+
   /* ---------- Cas A : jamais publié en streaming ---------- */
 
   "choisir-son": {
