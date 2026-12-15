@@ -90,7 +90,7 @@ export function ParcoursPage() {
       {etapes.length > 0 && <Progression total={etapes.length} faites={faites} enCours={!termine} />}
 
       {termine && !modification && (
-        <p className="text-texte-2">{fr("Toutes les étapes sont validées. Ajoute-en d’autres avec « Modifier le parcours » quand tu veux.")}</p>
+        <p className="text-texte-2">Tout est validé.</p>
       )}
       {etapes.length === 0 && <p className="text-texte-2">Ton parcours n’a plus d’étape. Ajoute-en une ci-dessous.</p>}
 

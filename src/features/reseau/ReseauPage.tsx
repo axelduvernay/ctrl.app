@@ -75,7 +75,7 @@ function Contacts({ contacts, envois, onCreer }: { contacts: Contact[]; envois: 
     return (
       <EtatVide
         titre="Aucun contact pour l’instant."
-        texte="Artistes, beatmakers, ingés son, graphistes, pros : garde au même endroit qui ils sont, ce que vous avez échangé, et quand relancer."
+        texte="Ajoute les gens avec qui tu bosses."
         action={
           <Bouton variante="contour" icone="plus" onClick={onCreer}>
             Ajouter un contact

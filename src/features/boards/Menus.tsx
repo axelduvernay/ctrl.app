@@ -314,7 +314,7 @@ export function PanneauProprietes({
           className="h-11 rounded-12 border border-filet bg-fond px-3 text-texte focus:border-texte-2 focus:outline-none"
         />
       </label>
-      <p className="text-[12px] text-texte-2">{fr("Le rappel s’affiche dans l’app (et en notification si tu l’autorises) tant que ctrl.app est ouvert.")}</p>
+      <p className="text-[12px] text-texte-2">{fr("Le rappel s’affiche tant que l’app est ouverte.")}</p>
       <div className="flex justify-end gap-2">
         <Bouton variante="lien" onClick={onFermer}>
           Annuler

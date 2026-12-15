@@ -185,7 +185,7 @@ function Son({ morceau, versions, fichiers, projets }: { morceau: Morceau; versi
               className="flex flex-col items-start gap-1 rounded-18 border border-filet px-6 py-8 text-left transition-colors duration-150 hover:bg-surface"
             >
               <span>{import_ ? "Import et analyse…" : "Aucun son pour l’instant."}</span>
-              <span className="text-libelle text-texte-2">Glisse un fichier audio ici, ou clique pour en choisir un.</span>
+              <span className="text-libelle text-texte-2">Glisse un son ici, ou clique pour en choisir un.</span>
             </button>
           )}
 

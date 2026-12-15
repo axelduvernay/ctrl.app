@@ -22,49 +22,49 @@ export const etapes = {
   "choisir-son": {
     titre: "Choisir le son à sortir",
     explication:
-      "Pas besoin d’attendre le morceau parfait : choisis celui qui te ressemble le plus aujourd’hui. Un son sorti t’en apprend plus qu’une version de plus. Tout le parcours se fera avec lui.",
+      "Choisis celui qui te ressemble le plus aujourd’hui, même s’il n’est pas parfait. Tout le parcours se fera avec lui.",
     action: { libelle: "Choisir le son", vers: "/musique" },
   },
   "mix-master": {
     titre: "Finaliser le mix et le master",
     explication:
-      "Le mix équilibre les pistes entre elles, le master prépare le morceau pour les plateformes : volume, rendu sur tous les écouteurs. Tu peux le faire toi-même ou le confier à un ingé son. Quand c’est fait, ajoute la version finale au morceau.",
+      "Le mix équilibre les pistes, le master règle le volume et le rendu pour les plateformes. Toi-même ou un ingé son. Ajoute ensuite la version finale au morceau.",
     action: { libelle: "Ajouter la version finale", vers: "/musique" },
   },
   cover: {
     titre: "Créer la cover",
     explication:
-      "Les plateformes demandent une image carrée d’au moins 3000 × 3000 pixels, sans lien ni logo de marque. Elle sera souvent vue en tout petit : un visuel simple se lit mieux. Tu peux la faire toi-même ou travailler avec un graphiste.",
+      "Image carrée d’au moins 3000 × 3000 pixels, sans lien ni logo de marque. Elle sera souvent vue en tout petit : fais simple.",
     action: { libelle: "Importer la cover", vers: "/musique" },
   },
   distributeur: {
     titre: "Choisir un distributeur",
     explication:
-      "C’est quoi un distributeur ? Un service qui envoie ton morceau sur Spotify, Deezer, Apple Music et les autres plateformes, puis te reverse tes revenus. DistroKid, TuneCore, Amuse ou LANDR sont les plus utilisés par les indépendants : compare le prix (à l’année ou par sortie) et la part qu’ils gardent.",
+      "Le distributeur envoie ton morceau sur Spotify, Deezer, Apple Music… et te reverse tes revenus. Les plus courants : DistroKid, TuneCore, Amuse, LANDR. Compare le prix (à l’année ou par sortie) et la part qu’ils gardent.",
     action: { libelle: "Voir la checklist de sortie", vers: "/sorties" },
   },
   metadonnees: {
     titre: "Renseigner les métadonnées",
     explication:
-      "Ce sont les infos qui accompagnent ton morceau : titre, artistes, crédits, genre et code ISRC. Elles servent à te retrouver sur les plateformes et à te payer, alors elles doivent être exactes. Si tu n’as pas d’ISRC, ton distributeur te le fournit.",
+      "Titre, artistes, crédits, genre et code ISRC. Elles servent à te retrouver et à te payer : vérifie-les. Pas d’ISRC ? Ton distributeur te le fournit.",
     action: { libelle: "Renseigner les métadonnées", vers: "/sorties" },
   },
   "date-sortie": {
     titre: "Fixer la date de sortie",
     explication:
-      "Prévois trois à quatre semaines entre l’envoi au distributeur et la sortie : c’est le délai pour être proposé aux playlists. Une date fixée rend le projet concret et te laisse le temps de préparer la suite.",
+      "Prévois trois à quatre semaines entre l’envoi au distributeur et la sortie : c’est le délai pour être proposé aux playlists.",
     action: { libelle: "Fixer la date", vers: "/sorties" },
   },
   "contenu-reseaux": {
     titre: "Planifier le contenu réseaux",
     explication:
-      "Quelques posts avant la sortie (un extrait, la cover, les coulisses) et quelques-uns après suffisent. Planifie-les dans le calendrier pour ne pas tout faire la veille. Pas besoin d’être partout : reste sur les réseaux où tu es déjà.",
+      "Quelques posts avant la sortie (extrait, cover, coulisses) et quelques-uns après. Planifie-les dans le calendrier, sur les réseaux où tu es déjà.",
     action: { libelle: "Planifier un post", vers: "/sorties" },
   },
   "publier-stats": {
     titre: "Publier et suivre les stats",
     explication:
-      "Le jour J, partage le lien du morceau autour de toi et sur tes réseaux. Ensuite, regarde les écoutes et les abonnés pour savoir ce qui a marché, pas pour te juger. Après ta première sortie, Spotify for Artists te donne tes vraies stats.",
+      "Le jour J, partage le lien autour de toi et sur tes réseaux. Ensuite, regarde les écoutes et les abonnés pour voir ce qui a marché. Spotify for Artists s’ouvre après ta première sortie.",
     action: { libelle: "Connecter tes comptes", vers: "/reglages" },
   },
 
@@ -73,25 +73,25 @@ export const etapes = {
   "rythme-regulier": {
     titre: "Sortir à un rythme régulier",
     explication:
-      "Les plateformes et ton public suivent mieux un artiste qui revient souvent. Fixe-toi un rythme tenable, par exemple un son toutes les six à huit semaines, et pose les prochaines dates dans le calendrier.",
+      "Fixe-toi un rythme tenable, par exemple un son toutes les six à huit semaines, et pose les prochaines dates dans le calendrier.",
     action: { libelle: "Ouvrir le calendrier", vers: "/sorties" },
   },
   playlists: {
     titre: "Proposer ses morceaux aux playlists",
     explication:
-      "Avant chaque sortie, propose ton morceau aux playlists éditoriales depuis Spotify for Artists, au moins sept jours avant la date. Pour les playlists indépendantes, écris directement aux curateurs : un mail court et un lien d’écoute.",
+      "Propose ton morceau aux playlists éditoriales depuis Spotify for Artists, au moins sept jours avant la sortie. Pour les playlists indépendantes : un mail court au curateur, avec un lien d’écoute.",
     action: { libelle: "Préparer un envoi", vers: "/reseau" },
   },
   "stats-sorties": {
     titre: "Suivre les stats après chaque sortie",
     explication:
-      "Regarde tes chiffres une semaine puis un mois après chaque sortie : écoutes, sauvegardes, nouveaux abonnés. Compare tes sorties entre elles, pas avec celles des autres.",
+      "Une semaine puis un mois après chaque sortie : écoutes, sauvegardes, nouveaux abonnés. Compare tes sorties entre elles.",
     action: { libelle: "Connecter tes comptes", vers: "/reglages" },
   },
   "developper-reseau": {
     titre: "Développer son réseau : collabs, envois",
     explication:
-      "Les collabs et les échanges avec d’autres artistes, beatmakers ou ingés son font avancer plus vite. Garde une trace de tes contacts, de ce que tu leur as envoyé, et pense à relancer.",
+      "Note tes contacts, ce que tu leur as envoyé, et relance.",
     action: { libelle: "Voir tes contacts", vers: "/reseau" },
   },
 } satisfies Record<string, ContenuEtape>;

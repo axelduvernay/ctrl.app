@@ -81,8 +81,7 @@ function BlocParcours({ donnees }: { donnees: Donnees }) {
     return (
       <section className="flex flex-col gap-6">
         <p className="text-libelle text-texte-2">Ton parcours · {parcours.titre}</p>
-        <h2 className="text-titre">Toutes les étapes sont validées.</h2>
-        <p className="max-w-[560px] text-texte-2">{fr("Ton parcours évoluera avec tes prochaines sorties. Tu peux le revoir à tout moment.")}</p>
+        <h2 className="text-titre">Tout est validé.</h2>
         <Bouton variante="lien" iconeApres="fleche" className="self-start" onClick={() => naviguer("/parcours")}>
           Voir le parcours
         </Bouton>

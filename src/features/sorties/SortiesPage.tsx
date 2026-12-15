@@ -249,7 +249,7 @@ function Calendrier({
         onEvenement={onEvenement}
         onObjectif={() => naviguer("/parcours")}
       />
-      <p className="text-libelle text-texte-2 max-md:hidden">{fr("Clique sur un jour pour planifier un post. Les sorties apparaissent sur fond plein, tes événements en texte (ajoute-les avec le bouton +).")}</p>
+      <p className="text-libelle text-texte-2 max-md:hidden">{fr("Clique sur un jour pour planifier un post.")}</p>
     </section>
   );
 }
@@ -266,7 +266,7 @@ function ProchainesSorties({ sorties, posts, morceaux, onCreer }: { sorties: Sor
       {liste.length === 0 ? (
         <EtatVide
           titre="Aucune sortie prévue."
-          texte="Crée une sortie pour un morceau : tu auras sa checklist, ses métadonnées et sa date dans le calendrier."
+          texte="Prépare la sortie d’un morceau."
           action={
             <Bouton variante="contour" icone="plus" onClick={onCreer}>
               Préparer une sortie

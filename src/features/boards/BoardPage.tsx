@@ -1086,9 +1086,9 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 px-16 text-center">
               <p className="text-[22px]">Ton board est vide.</p>
               <p className="max-w-sm text-texte-2 max-md:hidden">
-                {fr("Double-clic sur le fond pour écrire, ou crée un bloc avec la barre du bas. « / » ouvre les commandes, clic droit pour les options.")}
+                {fr("Double-clic pour écrire, « / » pour les commandes.")}
               </p>
-              <p className="max-w-sm text-texte-2 md:hidden">{fr("Crée un bloc avec la barre du bas. Un doigt fait glisser le board, deux doigts zooment.")}</p>
+              <p className="max-w-sm text-texte-2 md:hidden">{fr("Crée un bloc avec la barre du bas.")}</p>
             </div>
           )}
         </div>
@@ -1269,7 +1269,7 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
 
         <Modale ouverte={partage} titre="Partager ce board" onFermer={() => setPartage(false)} actions={<Bouton onClick={() => setPartage(false)}>Compris</Bouton>}>
           <p className="text-texte-2">
-            {fr("Bientôt : un lien pour montrer ce board à quelqu’un (ingé son, graphiste, collab), en lecture seule, sans qu’il ait besoin d’un compte. Il passera par ton compte ctrl.app.")}
+            {fr("Bientôt : un lien pour montrer ce board, en lecture seule.")}
           </p>
         </Modale>
 

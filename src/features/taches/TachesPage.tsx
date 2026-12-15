@@ -72,7 +72,7 @@ export function TachesPage() {
       </form>
 
       {aFaire.length === 0 && faites.length === 0 ? (
-        <EtatVide titre="Aucune tâche pour l’instant." texte="Les tâches que tu ajoutes ici, avec le bouton +, sur un board ou en prévoyant une relance arrivent toutes dans cette liste." />
+        <EtatVide titre="Aucune tâche pour l’instant." texte="Ajoute-en une avec le bouton +." />
       ) : (
         <>
           {aFaire.length === 0 && <p className="text-texte-2">Tout est fait.</p>}

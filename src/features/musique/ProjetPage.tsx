@@ -111,7 +111,7 @@ export function ProjetPage() {
               >
                 <div className="flex flex-col gap-1">
                   <span>Aucun morceau dans ce projet.</span>
-                  <span className="text-libelle text-texte-2">{fr("Importe tes sons depuis ton ordinateur, ou glisse-les ici. Ils s’ajoutent dans l’ordre des noms de fichiers.")}</span>
+                  <span className="text-libelle text-texte-2">{fr("Importe tes sons ou glisse-les ici.")}</span>
                 </div>
                 {boutons}
               </div>

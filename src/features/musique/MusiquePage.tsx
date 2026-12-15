@@ -125,8 +125,8 @@ export function MusiquePage() {
               titre={dossier ? "Ce dossier est vide." : "Ta librairie est vide."}
               texte={
                 dossier
-                  ? "Glisse un son ici, ou range des morceaux dedans depuis la librairie (menu … d’un morceau)."
-                  : "Glisse un fichier audio ici, ou clique sur « Ajouter ». Le BPM et la tonalité sont détectés tout seuls."
+                  ? "Glisse un son ici, ou ranges-y des morceaux de la librairie."
+                  : "Glisse un son ici ou clique sur « Ajouter »."
               }
               action={
                 <Bouton variante="contour" icone="importer" onClick={choisir}>

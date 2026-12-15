@@ -146,7 +146,6 @@ export function Ajout() {
           {ajout === "note" && (
             <>
               <ZoneTexte libelle="Note" valeur={texte} onChange={setTexte} placeholder="Ta note" autoFocus />
-              <p className="text-libelle text-texte-2">{fr("Elle est posée sur ton board, au centre.")}</p>
             </>
           )}
           {ajout === "memo" && <Enregistreur memo={memo} onMemo={setMemo} />}

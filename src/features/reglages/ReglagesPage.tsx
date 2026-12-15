@@ -71,7 +71,7 @@ function Profil() {
   const { profil, parcours, etapes, enCours } = donnees;
 
   return (
-    <Section titre="Profil et niveau" texte="Tes réponses au questionnaire ont généré ton parcours.">
+    <Section titre="Profil et niveau">
       <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-[160px_1fr]">
         <dt className="text-libelle text-texte-2">Nom d’artiste</dt>
         <dd>{profil.nomArtiste}</dd>
@@ -122,7 +122,7 @@ function Compte() {
     return (
       <Section
         titre="Compte et synchronisation"
-        texte="Connecte-toi avec ton mail pour sauvegarder tes données et les retrouver sur tes autres appareils. Sans compte, tout reste sur cet appareil."
+        texte="Sans compte, tout reste sur cet appareil."
       >
         <ConnexionCompte onConnecte={({ compteExistant }) => setMessage(compteExistant ? "Connecté. Ton compte avait déjà un parcours : il remplace celui de cet appareil. Le reste est réuni." : "Connecté. Tes données sont envoyées sur ton compte.")} />
         {message && <p role="status" className="text-libelle text-texte-2">{fr(message)}</p>}
@@ -141,7 +141,7 @@ function Compte() {
             : "Pas encore synchronisé";
 
   return (
-    <Section titre="Compte et synchronisation" texte="Tes données sont sauvegardées sur ton compte et te suivent sur tes autres appareils.">
+    <Section titre="Compte et synchronisation">
       <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-[160px_1fr]">
         <dt className="text-libelle text-texte-2">Compte</dt>
         <dd>{session.email}</dd>
@@ -244,7 +244,7 @@ function Affichage() {
     return () => document.removeEventListener("fullscreenchange", suivre);
   }, []);
   return (
-    <Section titre="Mode d’affichage" texte="Le plein écran masque le navigateur : idéal au stand. Échap pour en sortir.">
+    <Section titre="Mode d’affichage" texte="Échap pour sortir du plein écran.">
       <div role="radiogroup" aria-label="Mode d’affichage" className="inline-flex w-fit gap-1 rounded-full border border-filet p-1">
         {modes.map((m) => (
           <button
@@ -308,7 +308,7 @@ function Donnees() {
   return (
     <Section
       titre="Données"
-      texte="Une copie de toutes tes données (fichiers audio et images compris) dans un fichier .json, à garder ou à importer sur un autre appareil."
+      texte="Toutes tes données, sons et images compris, dans un fichier."
     >
       <div className="flex flex-wrap gap-3">
         <Bouton variante="contour" icone="importer" className="[&_svg]:rotate-180" onClick={() => void exporter()}>
@@ -364,7 +364,7 @@ function Reinitialiser() {
   }
 
   return (
-    <Section titre="Réinitialiser l’app" texte="Efface tout et revient au questionnaire. Pratique au stand, entre deux visiteurs.">
+    <Section titre="Réinitialiser l’app" texte="Efface tout et revient au questionnaire.">
       <Bouton variante="contour" className="self-start" onClick={() => setConfirmer(true)}>
         Réinitialiser l’app
       </Bouton>
