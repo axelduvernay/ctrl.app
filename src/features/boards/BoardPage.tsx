@@ -126,6 +126,62 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
   const cadre = useRef<HTMLDivElement>(null);
   const [vue, setVue] = useState<VueBoard>(board.vue);
   const zoomBrut = useRef(board.vue.zoom);
+
+  /* ---------- Mouvements lissés ----------
+     Molette, zoom et boutons : la vue rejoint sa cible en douceur (quelques
+     images). Glisser le board : 1 pour 1 sous le doigt, puis un léger élan
+     au lâcher. Rien ne tourne quand la vue est immobile. */
+  const vueActuelle = useRef(vue);
+  vueActuelle.current = vue;
+  const anim = useRef<{ cible: VueBoard | null; douceur: number; vitesse: Point | null; raf: number; t: number }>({ cible: null, douceur: 0.3, vitesse: null, raf: 0, t: 0 });
+  const echantillons = useRef<{ t: number; x: number; y: number }[]>([]);
+  const boucle = (t: number) => {
+    const a = anim.current;
+    const dt = a.t ? Math.min(48, t - a.t) : 16.7;
+    a.t = t;
+    let v = vueActuelle.current;
+    let suite = false;
+    if (a.cible) {
+      const c = a.cible;
+      const k = 1 - Math.pow(1 - a.douceur, dt / 16.7);
+      const zoom = Math.exp(Math.log(v.zoom) + (Math.log(c.zoom) - Math.log(v.zoom)) * k);
+      const n = { x: v.x + (c.x - v.x) * k, y: v.y + (c.y - v.y) * k, zoom };
+      if (Math.abs(c.x - n.x) < 0.25 && Math.abs(c.y - n.y) < 0.25 && Math.abs(c.zoom - n.zoom) < 0.0005) {
+        v = c;
+        a.cible = null;
+      } else {
+        v = n;
+        suite = true;
+      }
+    } else if (a.vitesse) {
+      const f = Math.pow(0.9, dt / 16.7);
+      a.vitesse = { x: a.vitesse.x * f, y: a.vitesse.y * f };
+      v = { ...v, x: v.x + a.vitesse.x * dt, y: v.y + a.vitesse.y * dt };
+      if (Math.hypot(a.vitesse.x, a.vitesse.y) < 0.02) a.vitesse = null;
+      else suite = true;
+    }
+    vueActuelle.current = v;
+    setVue(v);
+    a.raf = suite ? requestAnimationFrame(boucle) : 0;
+    if (!suite) a.t = 0;
+  };
+  const lancer = () => {
+    if (!anim.current.raf) anim.current.raf = requestAnimationFrame(boucle);
+  };
+  /** Amène la vue vers « cible » en douceur (douceur : part du chemin faite à chaque image). */
+  const animerVers = (cible: VueBoard, douceur = 0.3) => {
+    anim.current.vitesse = null;
+    anim.current.cible = cible;
+    anim.current.douceur = douceur;
+    lancer();
+  };
+  const arreterAnimation = () => {
+    cancelAnimationFrame(anim.current.raf);
+    anim.current = { ...anim.current, cible: null, vitesse: null, raf: 0, t: 0 };
+  };
+  /** Vue visée : la cible en cours d’animation, sinon la vue affichée. */
+  const vueVisee = () => anim.current.cible ?? vueActuelle.current;
+  useEffect(() => () => cancelAnimationFrame(anim.current.raf), []);
   const [positions, setPositions] = useState<Map<Id, { x: number; y: number }>>(new Map());
   const [taillesTemp, setTaillesTemp] = useState<Map<Id, { w: number; h: number }>>(new Map());
   const [mesures, setMesures] = useState<Map<Id, { w: number; h: number }>>(new Map());
@@ -308,24 +364,27 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
     zoomBrut.current = borner(zoomBrut.current * facteur, ZOOM_MIN, ZOOM_MAX);
     const cran = CRANS.find((c) => Math.abs(Math.log(zoomBrut.current / c)) < 0.05);
     const cible = cran ?? zoomBrut.current;
-    setVue((v) => zoomerAutour(v, cible / v.zoom, ex, ey));
+    const v = vueVisee();
+    animerVers(zoomerAutour(v, cible / v.zoom, ex, ey), 0.35);
   }
   function zoomerCentre(facteur: number) {
     const r = cadre.current!.getBoundingClientRect();
-    zoomBrut.current = borner(vue.zoom * facteur, ZOOM_MIN, ZOOM_MAX);
-    setVue((v) => zoomerAutour(v, facteur, r.width / 2, r.height / 2));
+    const v = vueVisee();
+    zoomBrut.current = borner(v.zoom * facteur, ZOOM_MIN, ZOOM_MAX);
+    animerVers(zoomerAutour(v, zoomBrut.current / v.zoom, r.width / 2, r.height / 2), 0.25);
   }
   function zoomExact(z: number) {
     const r = cadre.current!.getBoundingClientRect();
     zoomBrut.current = z;
-    setVue((v) => zoomerAutour(v, z / v.zoom, r.width / 2, r.height / 2));
+    const v = vueVisee();
+    animerVers(zoomerAutour(v, z / v.zoom, r.width / 2, r.height / 2), 0.25);
   }
   function cadrer(ids?: Id[]) {
     const r = cadre.current!.getBoundingClientRect();
     const liste = ids ? ids.map((id) => rects.get(id)!).filter(Boolean) : [...rects.values()];
     const v = toutVoir(liste, r.width, r.height);
     zoomBrut.current = v.zoom;
-    setVue(v);
+    animerVers(v, 0.2);
   }
 
   useEffect(() => {
@@ -338,7 +397,16 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
       if (e.ctrlKey || e.metaKey) {
         const pas = Math.max(-20, Math.min(20, e.deltaY));
         zoomerDoux(Math.exp(-pas * 0.01), e.clientX - r.left, e.clientY - r.top);
-      } else setVue((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }));
+      } else {
+        // Molette à crans (gros pas) : amortie nettement. Pavé tactile (petits
+        // pas continus, déjà fluides) : à peine, pour ne pas ajouter de retard.
+        const ligne = e.deltaMode === 1 ? 32 : 1;
+        const dx = e.deltaX * ligne;
+        const dy = e.deltaY * ligne;
+        const molette = e.deltaMode === 1 || Math.abs(dx) >= 40 || Math.abs(dy) >= 40;
+        const v = vueVisee();
+        animerVers({ ...v, x: v.x - dx, y: v.y - dy }, molette ? 0.18 : 0.55);
+      }
     };
     el.addEventListener("wheel", surMolette, { passive: false });
     return () => el.removeEventListener("wheel", surMolette);
@@ -364,6 +432,7 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
     doigts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (doigts.current.size === 2) {
       e.stopPropagation();
+      arreterAnimation();
       setGeste(null);
       setPositions(new Map());
       const { c, d } = milieu();
@@ -396,8 +465,11 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
     setMenu(null);
     setLienChoisi(null);
     capturer(e);
-    if (e.button === 1 || espace || (e.pointerType === "touch" && outil === "selection"))
-      return setGeste({ type: "vue", ex: e.clientX, ey: e.clientY, vue });
+    arreterAnimation();
+    if (e.button === 1 || espace || (e.pointerType === "touch" && outil === "selection")) {
+      echantillons.current = [{ t: performance.now(), x: e.clientX, y: e.clientY }];
+      return setGeste({ type: "vue", ex: e.clientX, ey: e.clientY, vue: vueActuelle.current });
+    }
     const p = pointMonde(e);
     if (outil === "crayon") {
       tracer.current = [p];
@@ -456,7 +528,12 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
 
   function mouvement(e: React.PointerEvent) {
     if (!geste) return;
-    if (geste.type === "vue") return setVue({ ...geste.vue, x: geste.vue.x + e.clientX - geste.ex, y: geste.vue.y + e.clientY - geste.ey });
+    if (geste.type === "vue") {
+      // Derniers points du geste (100 ms) : ils donnent la vitesse de l’élan.
+      const t = performance.now();
+      echantillons.current = [...echantillons.current.filter((s) => t - s.t < 100), { t, x: e.clientX, y: e.clientY }];
+      return setVue({ ...geste.vue, x: geste.vue.x + e.clientX - geste.ex, y: geste.vue.y + e.clientY - geste.ey });
+    }
     const p = pointMonde(e);
     if (geste.type === "blocs") {
       if (!geste.bouge && Math.hypot(e.clientX - geste.ex, e.clientY - geste.ey) < 3) return;
@@ -535,6 +612,21 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
     setGuides({ x: null, y: null });
     setZoneCible(null);
     if (!g) return;
+    if (g.type === "vue") {
+      // Élan : le board continue un peu dans la direction du geste, puis s’arrête.
+      const s = echantillons.current;
+      echantillons.current = [];
+      const [premier, dernier] = [s[0], s[s.length - 1]];
+      if (premier && dernier && performance.now() - dernier.t < 60 && dernier.t > premier.t) {
+        const vitesse = { x: (dernier.x - premier.x) / (dernier.t - premier.t), y: (dernier.y - premier.y) / (dernier.t - premier.t) };
+        if (Math.hypot(vitesse.x, vitesse.y) > 0.15) {
+          anim.current.vitesse = { x: Math.max(-4, Math.min(4, vitesse.x)), y: Math.max(-4, Math.min(4, vitesse.y)) };
+          anim.current.cible = null;
+          lancer();
+        }
+      }
+      return;
+    }
     const p = pointMonde(e);
     if (g.type === "blocs") {
       if (g.bouge) {
@@ -904,7 +996,8 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
     const id = resultats[((index % resultats.length) + resultats.length) % resultats.length]!;
     const r = rects.get(id)!;
     const c = cadre.current!.getBoundingClientRect();
-    setVue((v) => ({ ...v, x: c.width / 2 - (r.x + r.w / 2) * v.zoom, y: c.height / 2 - (r.y + r.h / 2) * v.zoom }));
+    const v = vueVisee();
+    animerVers({ ...v, x: c.width / 2 - (r.x + r.w / 2) * v.zoom, y: c.height / 2 - (r.y + r.h / 2) * v.zoom }, 0.2);
     setSelection(new Set([id]));
   }
 

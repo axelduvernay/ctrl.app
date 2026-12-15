@@ -116,3 +116,8 @@ Un lot à la fois. Cocher quand le lot est fait et commité ; Axel valide au fil
 - [x] Fenêtre Partager : créer le lien, téléchargement autorisé ou non, nouveau lien, rendre privé, copier, partager, exporter le fichier
 - [x] Page d’écoute /ecoute/… : cover, forme d’onde, téléchargement si autorisé
 - [ ] À tester sur le vrai Supabase (relancer `supabase/schema.sql`)
+
+## Lot 17 - Board plus doux
+- [x] Molette et zoom amortis (la vue rejoint sa cible en quelques images)
+- [x] Élan au lâcher après avoir fait glisser le board
+- [x] Boutons de zoom, « tout voir » et recherche : déplacements animés
