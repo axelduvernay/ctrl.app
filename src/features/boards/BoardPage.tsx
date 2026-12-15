@@ -1062,12 +1062,17 @@ function Canvas({ board, blocs, liens, morceaux, contacts, taches, versions, fic
           }`}
         />
         {redimensionnable && choisi && selection.size === 1 && (
+          // Poignée comme dans ctrl.mind : deux traits orange posés sur les bords,
+          // juste avant l’arrondi du coin. Tout le coin s’attrape.
           <span
             role="presentation"
             title="Redimensionner (Maj : proportions, Option : depuis le centre)"
             onPointerDown={(e) => debutTaille(e, b)}
-            className="absolute -right-1.5 -bottom-1.5 z-10 size-3 cursor-nwse-resize rounded-[3px] border border-texte-2 bg-fond"
-          />
+            className="absolute -right-2 -bottom-2 z-10 size-10 cursor-nwse-resize"
+          >
+            <span aria-hidden className="absolute right-[6.5px] bottom-[30px] h-4 w-[3px] rounded-full bg-accent" />
+            <span aria-hidden className="absolute right-[30px] bottom-[6.5px] h-[3px] w-4 rounded-full bg-accent" />
+          </span>
         )}
       </div>
     );
