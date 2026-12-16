@@ -1,0 +1,1 @@
+import{K as e,W as t,m as n}from"./analyse-CmPDRb-v.js";import{rt as r}from"./index-Cn_8ZAQx.js";var i=e(t(),1),a=null;function o(){let e=n();return(0,i.useEffect)(()=>{a??=r().finally(()=>setTimeout(()=>a=null,0)),a.then(t=>e(`/boards/${t.id}`,{replace:!0}))},[e]),null}export{o as BoardsPage};
